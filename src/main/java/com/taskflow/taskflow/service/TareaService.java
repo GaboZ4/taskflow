@@ -2,7 +2,6 @@ package com.taskflow.taskflow.service;
 
 import com.taskflow.taskflow.dto.TareaDTO;
 import com.taskflow.taskflow.model.Tarea;
-
 import java.util.List;
 
 public interface TareaService {
@@ -15,4 +14,6 @@ public interface TareaService {
     Tarea completarTarea(Long tareaId, Long usuarioId);
 
     void eliminarTarea(Long tareaId, Long usuarioId);
+
+    void actualizarTarea(Long id, TareaDTO dto, Long usuarioId);
 }

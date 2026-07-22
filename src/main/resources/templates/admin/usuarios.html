@@ -1,0 +1,100 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head th:replace="~{fragments/head :: head('Panel Admin - Usuarios')}"></head>
+  <body>
+    <div
+      th:replace="~{fragments/sidebar-admin :: sidebarAdmin('usuarios')}"
+    ></div>
+
+    <div class="main-content">
+      <div
+        class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom"
+      >
+        <div>
+          <h1 class="fw-bold text-dark mb-0">
+            Panel de <span class="text-primary">Administración</span>
+          </h1>
+          <p class="text-muted small mb-0">
+            Gestión global de usuarios y métricas del sistema.
+          </p>
+        </div>
+      </div>
+
+      <div class="card border-0 shadow-sm rounded-3">
+        <div class="card-header bg-white py-3">
+          <h5 class="fw-bold mb-0 text-dark">
+            <i class="bi bi-people text-primary me-2"></i> Lista de Usuarios
+            Registrados
+          </h5>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th class="py-3 ps-4">Usuario / Nombre</th>
+                  <th class="py-3">Correo</th>
+                  <th class="py-3 text-center">Rol</th>
+                  <th class="py-3 text-center">Racha</th>
+                  <th class="py-3 text-center">Puntos</th>
+                  <th class="py-3 text-center">Escudos</th>
+                  <th class="py-3 text-center">Categorías (%)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="u : ${listaUsuarios}">
+                  <td class="ps-4">
+                    <div class="fw-bold text-dark" th:text="${u.nombre}">
+                      Nombre
+                    </div>
+                  </td>
+                  <td>
+                    <span class="text-muted" th:text="${u.email}"
+                      >correo@gmail.com</span
+                    >
+                  </td>
+                  <td class="text-center">
+                    <span
+                      class="badge"
+                      th:classappend="${u.rol == 'ROLE_ADMIN'} ? 'bg-danger' : 'bg-primary'"
+                      th:text="${u.rol}"
+                      >ROLE_USER</span
+                    >
+                  </td>
+                  <td class="text-center">
+                    <span
+                      class="fw-bold text-warning"
+                      th:text="${u.rachaActual} + ' días'"
+                      >0 días</span
+                    >
+                  </td>
+                  <td class="text-center">
+                    <span
+                      class="fw-bold text-success"
+                      th:text="${u.puntos} + ' pts'"
+                      >0 pts</span
+                    >
+                  </td>
+                  <td class="text-center">
+                    <span class="badge bg-secondary" th:text="${u.escudosRacha}"
+                      >2</span
+                    >
+                  </td>
+                  <td class="text-center">
+                    <small
+                      class="text-muted fw-semibold"
+                      th:text="${resumenCategoriasMap.get(u.id)}"
+                      >Estudio: 0 | Trabajo: 0</small
+                    >
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

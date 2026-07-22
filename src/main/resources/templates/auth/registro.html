@@ -1,0 +1,163 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head th:replace="~{fragments/head :: head('Taskflow - Registro')}"></head>
+  <body
+    class="bg-light d-flex align-items-center justify-content-center"
+    style="min-height: 100vh"
+  >
+    <div
+      class="card shadow-lg p-4 border-0 my-4"
+      style="width: 100%; max-width: 450px; border-radius: 16px"
+    >
+      <div class="text-center mb-3">
+        <h3 class="text-primary fw-bold mb-1">Crear Cuenta</h3>
+        <p class="text-muted small">
+          Únete a Taskflow y empieza a subir de racha
+        </p>
+      </div>
+
+      <div
+        th:if="${error}"
+        class="alert alert-danger alert-dismissible fade show"
+        role="alert"
+      >
+        <i class="bi bi-exclamation-octagon-fill me-2"></i>
+        <span th:text="${error}">Error al registrar</span>
+      </div>
+
+      <form th:action="@{/registro}" th:object="${usuarioDTO}" method="post">
+        <div class="mb-3">
+          <label class="form-label">Nombre Completo</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-person"></i></span>
+            <input
+              type="text"
+              th:field="*{nombre}"
+              class="form-control"
+              placeholder="Juan Pérez"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Correo Electrónico</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+            <input
+              type="email"
+              th:field="*{email}"
+              class="form-control"
+              placeholder="ejemplo@correo.com"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Contraseña</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-key"></i></span>
+            <input
+              type="password"
+              id="regPasswordInput"
+              th:field="*{password}"
+              class="form-control"
+              placeholder="••••••••"
+              required
+            />
+            <button
+              class="btn btn-outline-secondary"
+              type="button"
+              id="toggleRegPasswordBtn"
+            >
+              <i class="bi bi-eye" id="toggleRegPasswordIcon"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label">Confirmar Contraseña</label>
+          <div class="input-group">
+            <span class="input-group-text"
+              ><i class="bi bi-shield-check"></i
+            ></span>
+            <input
+              type="password"
+              id="regConfirmPasswordInput"
+              th:field="*{confirmPassword}"
+              class="form-control"
+              placeholder="••••••••"
+              required
+            />
+            <button
+              class="btn btn-outline-secondary"
+              type="button"
+              id="toggleRegConfirmPasswordBtn"
+            >
+              <i class="bi bi-eye" id="toggleRegConfirmPasswordIcon"></i>
+            </button>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          class="btn btn-success w-100 py-2 fw-bold shadow-sm"
+        >
+          Crear Mi Cuenta <i class="bi bi-check-circle ms-1"></i>
+        </button>
+      </form>
+
+      <div class="text-center mt-4 pt-2 border-top">
+        <small class="text-muted"
+          >¿Ya tienes cuenta?
+          <a
+            th:href="@{/login}"
+            class="text-primary text-decoration-none fw-bold"
+            >Inicia sesión</a
+          >
+        </small>
+      </div>
+    </div>
+
+    <script>
+      const toggleRegPasswordBtn = document.getElementById(
+        "toggleRegPasswordBtn",
+      );
+      const regPasswordInput = document.getElementById("regPasswordInput");
+      const toggleRegPasswordIcon = document.getElementById(
+        "toggleRegPasswordIcon",
+      );
+
+      toggleRegPasswordBtn.addEventListener("click", function () {
+        const type =
+          regPasswordInput.getAttribute("type") === "password"
+            ? "text"
+            : "password";
+        regPasswordInput.setAttribute("type", type);
+        toggleRegPasswordIcon.classList.toggle("bi-eye");
+        toggleRegPasswordIcon.classList.toggle("bi-eye-slash");
+      });
+
+      const toggleRegConfirmPasswordBtn = document.getElementById(
+        "toggleRegConfirmPasswordBtn",
+      );
+      const regConfirmPasswordInput = document.getElementById(
+        "regConfirmPasswordInput",
+      );
+      const toggleRegConfirmPasswordIcon = document.getElementById(
+        "toggleRegConfirmPasswordIcon",
+      );
+
+      toggleRegConfirmPasswordBtn.addEventListener("click", function () {
+        const type =
+          regConfirmPasswordInput.getAttribute("type") === "password"
+            ? "text"
+            : "password";
+        regConfirmPasswordInput.setAttribute("type", type);
+        toggleRegConfirmPasswordIcon.classList.toggle("bi-eye");
+        toggleRegConfirmPasswordIcon.classList.toggle("bi-eye-slash");
+      });
+    </script>
+  </body>
+</html>

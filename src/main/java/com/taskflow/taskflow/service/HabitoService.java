@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 public interface HabitoService {
+
     List<Habito> obtenerHabitosDisponibles(Long usuarioId);
 
     Habito crearHabitoPersonalizado(HabitoDTO dto, Long usuarioId);

@@ -15,4 +15,12 @@ public interface UsuarioService {
     void sumarPuntos(Long usuarioId, int puntos);
 
     void procesarCorteDiarioRacha(Long usuarioId);
+
+    void incrementarIntentosFallidos(Usuario usuario);
+
+    void resetearIntentosFallidos(Usuario usuario);
+
+    boolean desbloquearSiCorresponde(Usuario usuario);
+
+    void guardar(Usuario usuario);
 }

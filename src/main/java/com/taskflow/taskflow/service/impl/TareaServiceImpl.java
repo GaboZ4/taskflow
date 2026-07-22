@@ -1,18 +1,14 @@
 package com.taskflow.taskflow.service.impl;
 
 import com.taskflow.taskflow.dto.TareaDTO;
-import com.taskflow.taskflow.model.Categoria;
 import com.taskflow.taskflow.model.Tarea;
-import com.taskflow.taskflow.model.Usuario;
 import com.taskflow.taskflow.repository.CategoriaRepository;
 import com.taskflow.taskflow.repository.TareaRepository;
 import com.taskflow.taskflow.repository.UsuarioRepository;
 import com.taskflow.taskflow.service.TareaService;
-import com.taskflow.taskflow.service.UsuarioService;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.List;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class TareaServiceImpl implements TareaService {
@@ -20,16 +16,13 @@ public class TareaServiceImpl implements TareaService {
     private final TareaRepository tareaRepository;
     private final UsuarioRepository usuarioRepository;
     private final CategoriaRepository categoriaRepository;
-    private final UsuarioService usuarioService;
 
     public TareaServiceImpl(TareaRepository tareaRepository,
             UsuarioRepository usuarioRepository,
-            CategoriaRepository categoriaRepository,
-            UsuarioService usuarioService) {
+            CategoriaRepository categoriaRepository) {
         this.tareaRepository = tareaRepository;
         this.usuarioRepository = usuarioRepository;
         this.categoriaRepository = categoriaRepository;
-        this.usuarioService = usuarioService;
     }
 
     @Override
@@ -39,61 +32,66 @@ public class TareaServiceImpl implements TareaService {
 
     @Override
     public List<Tarea> listarTareasPendientes(Long usuarioId) {
-        return tareaRepository.findByUsuarioIdAndEstadoOrderByFechaVencimientoAsc(usuarioId, "PENDIENTE");
+        return tareaRepository.findByUsuarioIdAndEstado(usuarioId, "PENDIENTE");
     }
 
     @Override
-    @Transactional
     public Tarea crearTarea(TareaDTO dto, Long usuarioId) {
-        Usuario usuario = usuarioRepository.findById(usuarioId)
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
-
-        Categoria categoria = null;
-        if (dto.getCategoriaId() != null) {
-            categoria = categoriaRepository.findById(dto.getCategoriaId()).orElse(null);
-        }
-
         Tarea tarea = new Tarea();
         tarea.setTitulo(dto.getTitulo());
         tarea.setDescripcion(dto.getDescripcion());
-        tarea.setFechaVencimiento(dto.getFechaVencimiento());
-        tarea.setPrioridad(dto.getPrioridad() != null ? dto.getPrioridad() : "MEDIA");
         tarea.setEstado("PENDIENTE");
-        tarea.setUsuario(usuario);
-        tarea.setCategoria(categoria);
+        tarea.setFechaVencimiento(dto.getFechaVencimiento());
+        tarea.setPrioridad(dto.getPrioridad());
+
+        usuarioRepository.findById(usuarioId).ifPresent(tarea::setUsuario);
+        if (dto.getCategoriaId() != null) {
+            categoriaRepository.findById(dto.getCategoriaId()).ifPresent(tarea::setCategoria);
+        }
 
         return tareaRepository.save(tarea);
     }
 
     @Override
-    @Transactional
     public Tarea completarTarea(Long tareaId, Long usuarioId) {
-        Tarea tarea = tareaRepository.findById(tareaId)
-                .orElseThrow(() -> new RuntimeException("Tarea no encontrada"));
+        return tareaRepository.findById(tareaId)
+                .filter(t -> t.getUsuario().getId().equals(usuarioId))
+                .map(tarea -> {
+                    tarea.setEstado("COMPLETADA");
+                    return tareaRepository.save(tarea);
+                }).orElse(null);
+    }
 
-        if (!tarea.getUsuario().getId().equals(usuarioId)) {
-            throw new RuntimeException("Acceso denegado a la tarea");
-        }
-
-        if ("PENDIENTE".equals(tarea.getEstado())) {
-            tarea.setEstado("COMPLETADA");
-            // Otorgar 10 puntos al usuario por completar la tarea
-            usuarioService.sumarPuntos(usuarioId, 10);
-        }
-
-        return tareaRepository.save(tarea);
+    @Override
+    public void eliminarTarea(Long tareaId, Long usuarioId) {
+        tareaRepository.findById(tareaId)
+                .filter(t -> t.getUsuario().getId().equals(usuarioId))
+                .ifPresent(tareaRepository::delete);
     }
 
     @Override
     @Transactional
-    public void eliminarTarea(Long tareaId, Long usuarioId) {
-        Tarea tarea = tareaRepository.findById(tareaId)
-                .orElseThrow(() -> new RuntimeException("Tarea no encontrada"));
+    public void actualizarTarea(Long id, TareaDTO dto, Long usuarioId) {
+        // 1. Buscamos la tarea verificando que pertenezca al usuario para mayor
+        // seguridad
+        Tarea tarea = tareaRepository.findById(id)
+                .filter(t -> t.getUsuario().getId().equals(usuarioId))
+                .orElseThrow(() -> new RuntimeException("Tarea no encontrada o no pertenece al usuario"));
 
-        if (!tarea.getUsuario().getId().equals(usuarioId)) {
-            throw new RuntimeException("Acceso denegado a la tarea");
+        // 2. Actualizamos los campos
+        tarea.setTitulo(dto.getTitulo());
+        tarea.setDescripcion(dto.getDescripcion());
+        tarea.setPrioridad(dto.getPrioridad());
+        tarea.setFechaVencimiento(dto.getFechaVencimiento());
+
+        // 3. Si se envió una categoría, la buscamos y la actualizamos
+        if (dto.getCategoriaId() != null) {
+            categoriaRepository.findById(dto.getCategoriaId()).ifPresent(tarea::setCategoria);
+        } else {
+            tarea.setCategoria(null); // Opcional: permite quitar la categoría
         }
 
-        tareaRepository.delete(tarea);
+        // 4. Guardamos los cambios
+        tareaRepository.save(tarea);
     }
 }
